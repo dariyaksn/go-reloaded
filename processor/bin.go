@@ -1,4 +1,4 @@
-package proccessor
+package processor
 
 import (
 	"reloaded/helpers"

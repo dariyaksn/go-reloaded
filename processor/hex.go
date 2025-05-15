@@ -19,4 +19,3 @@ func ProcessHex(input string) string {
 		return helpers.HexPattern.ReplaceAllString(match, strconv.FormatInt(dec, 10))
 	})
 }
-
