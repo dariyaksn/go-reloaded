@@ -1,2 +1,3 @@
-This number is bin(10) and that one is bin(255).
+This number is bin(10) and that one is bin(255)
 dddd
+This number is bin(10) and that one is bin(255)

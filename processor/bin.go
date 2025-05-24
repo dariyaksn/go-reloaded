@@ -16,6 +16,6 @@ func ProcessBin(input string) string {
 		if err != nil {
 			return match
 		}
-		return helpers.BinPattern.ReplaceAllString(match, strconv.FormatInt(dec, 10))
+		return strconv.FormatInt(dec, 10)
 	})
 }
