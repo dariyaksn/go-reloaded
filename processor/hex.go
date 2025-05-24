@@ -16,6 +16,6 @@ func ProcessHex(input string) string {
 		if err != nil {
 			return match
 		}
-		return helpers.HexPattern.ReplaceAllString(match, strconv.FormatInt(dec, 10))
+		return strconv.FormatInt(dec, 10)
 	})
 }
