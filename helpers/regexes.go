@@ -4,7 +4,7 @@ import "regexp"
 
 var (
 	// 7F(hex) или 7F (hex)
-	HexPattern = regexp.MustCompile(`\b([0-9a-fA-F]+)\s*\(hex\)`)
+	HexPattern = regexp.MustCompile(`\b([0-9A-Fa-f]+)\s?\(hex\)|\b([01]+)\s?\(bin\)`)
 
 	// 1010(bin) или 1010 (bin)
 	BinPattern = regexp.MustCompile(`\b([01]+)\s*\(bin\)`)

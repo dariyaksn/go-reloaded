@@ -1,13 +1,14 @@
-// package processor
-
 package processor
 
 func Process(text string) string {
 	text = HandleQuotes(text)
-	text = HandlePunctuation(text)
-	text = HandleHex(text)
-	text = HandleBin(text)
-	text = HandleCases(text)
-	text = HandleArticles(text)
+	text = RemoveExtraSpaces(text)
+	text = SpaceBeforePunctuation(text)
+	text = SpaceAfterPunctuation(text)
+	text = SpaceBeforeClose(text)
+	text = ProcessHex(text)
+	text = ProcessHex(text)
+	text = ProcessBin(text)
+	text = capitalize(text)
 	return text
 }

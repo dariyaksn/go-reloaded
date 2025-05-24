@@ -1,25 +1,38 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"os"
 	"reloaded/processor"
 )
 
 func main() {
-	input, err := os.ReadFile("input.txt")
+	inputFile, err := os.Open("input.txt")
 	if err != nil {
-		fmt.Println("Ошибка чтения input.txt:", err)
+		fmt.Println("Ошибка открытия input.txt:", err)
 		return
 	}
+	defer inputFile.Close()
 
-	text := string(input)
-	text = processor.Process(text)
-
-	err = os.WriteFile("result.txt", []byte(text), 0644)
+	outputFile, err := os.Create("result.txt")
 	if err != nil {
-		fmt.Println("Ошибка записи result.txt:", err)
+		fmt.Println("Ошибка создания result.txt:", err)
 		return
+	}
+	defer outputFile.Close()
+
+	scanner := bufio.NewScanner(inputFile)
+	writer := bufio.NewWriter(outputFile)
+
+	for scanner.Scan() {
+		line := scanner.Text()
+		processed := processor.Process(line)
+		_, _ = writer.WriteString(processed + "\n")
+	}
+
+	if err := writer.Flush(); err != nil {
+		fmt.Println("Ошибка записи в файл:", err)
 	}
 
 	fmt.Println("Обработка завершена.")
