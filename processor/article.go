@@ -1,7 +1,6 @@
 package processor
 
 import (
-	
 	"reloaded/helpers"
 	"strings"
 )
@@ -12,7 +11,7 @@ func FixArticles(text string) string {
 		for {
 			modifiedLine := helpers.ArticlePattern.ReplaceAllStringFunc(line, func(s string) string {
 				parts := helpers.ArticlePattern.FindStringSubmatch(s)
-				if parts == nil || len(parts) < 5 {
+				if len(parts) < 3 {
 					return s
 				}
 				whitespace := parts[1]

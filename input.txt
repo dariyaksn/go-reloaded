@@ -1,4 +1,3 @@
-a apple
-an banana 
 an dog 
-a dog 
+an cat 
+an apple 
