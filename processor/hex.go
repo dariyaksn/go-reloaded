@@ -2,20 +2,25 @@ package processor
 
 import (
 	"reloaded/helpers"
-	"strconv"
+	"strings"
 )
 
-func ProcessHex(input string) string {
-	return helpers.HexPattern.ReplaceAllStringFunc(input, func(match string) string {
-		submatches := helpers.HexPattern.FindStringSubmatch(match)
-		if len(submatches) < 2 {
-			return match
+func FixHex(text string) string {
+	lines := strings.Split(text, "\n")
+
+	for i, line := range lines {
+		words := strings.Split(line, " ")
+
+		for j := 1; j < len(words); j++ {
+			if helpers.HexPattern.MatchString(words[j]) {
+				words[j-1] = FixHex(words[j-1]) // теперь вызываем локально
+				words = append(words[:j], words[j+1:]...)
+				j--
+			}
 		}
-		hexStr := submatches[1]
-		dec, err := strconv.ParseInt(hexStr, 16, 64)
-		if err != nil {
-			return match
-		}
-		return strconv.FormatInt(dec, 10)
-	})
+
+		lines[i] = strings.Join(words, " ")
+	}
+
+	return strings.Join(lines, "\n")
 }

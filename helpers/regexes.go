@@ -3,8 +3,7 @@ package helpers
 import "regexp"
 
 var (
-	HexPattern              = regexp.MustCompile(`\b([0-9A-Fa-f]+)\s?\(hex\)|\b([01]+)\s?\(bin\)`)
-	BinPattern              = regexp.MustCompile(`\b([01]+)\s*\(bin\)`)
+	HexPattern              = regexp.MustCompile(`^[0-9A-Fa-f]+$`)
 	UpPattern               = regexp.MustCompile(`([A-Za-z]+)\s*\((up)(?:,(\d+))?\)`)
 	LowPattern              = regexp.MustCompile(`([A-Za-z]+)\s*\((low)(?:,(\d+))?\)`)
 	CapPattern              = regexp.MustCompile(`([A-Za-z]+)\s*\((cap)(?:,(\d+))?\)`)
