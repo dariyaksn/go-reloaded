@@ -1,1 +1,4 @@
-This number is bin(10) and that one is bin(255)
+an apple
+an banana
+an dog
+a dog

@@ -1,106 +1,50 @@
 package processor
 
 import (
-	"reloaded/helpers"
+	"regexp"
 	"strconv"
 	"strings"
-	"unicode"
 )
 
+var casePattern = regexp.MustCompile(`([A-Za-z]+)\s*\((up|low|cap)(?:,(\d+))?\)`)
+
 func ProcessCases(text string) string {
-	re := helpers.CasePattern // В твоём helpers сделай такую переменную
-
-	for re.MatchString(text) {
-		matches := re.FindAllStringSubmatchIndex(text, -1)
-		if len(matches) == 0 {
-			break
-		}
-
-		match := matches[len(matches)-1]
-
-		cmd := text[match[2]:match[3]]
-		countStr := ""
-		if match[4] != -1 && match[5] != -1 {
-			countStr = text[match[4]:match[5]]
-		}
+	return casePattern.ReplaceAllStringFunc(text, func(match string) string {
+		matches := casePattern.FindStringSubmatch(match)
+		// word := matches[1]
+		mod := matches[2]
+		countStr := matches[3]
 
 		count := 1
 		if countStr != "" {
-			if n, err := strconv.Atoi(countStr); err == nil {
-				count = n
+			if c, err := strconv.Atoi(countStr); err == nil {
+				count = c
 			}
 		}
 
-		before := text[:match[0]]
-		after := text[match[1]:]
-
-		wordRe := helpers.WordPattern
-
-		if count < 0 {
-			count = -count
-			wordMatches := wordRe.FindAllStringIndex(after, -1)
-			if len(wordMatches) < count {
-				count = len(wordMatches)
+		words := strings.Fields(text)
+		index := -1
+		for i, w := range words {
+			if strings.Contains(w, match) {
+				index = i
+				break
 			}
-			runes := []rune(after)
-			for i := 0; i < count; i++ {
-				start, end := wordMatches[i][0], wordMatches[i][1]
-				word := string(runes[start:end])
-				switch cmd {
-				case "up":
-					word = strings.ToUpper(word)
-				case "low":
-					word = strings.ToLower(word)
-				case "cap":
-					word = capitalizeWord(word)
-				}
-				for j, r := range word {
-					runes[start+j] = r
-				}
-			}
-			after = string(runes)
-		} else {
-			wordMatches := wordRe.FindAllStringIndex(before, -1)
-			if len(wordMatches) < count {
-				count = len(wordMatches)
-			}
-			runes := []rune(before)
-			for i := 0; i < count; i++ {
-				start, end := wordMatches[len(wordMatches)-1-i][0], wordMatches[len(wordMatches)-1-i][1]
-				word := string(runes[start:end])
-				switch cmd {
-				case "up":
-					word = strings.ToUpper(word)
-				case "low":
-					word = strings.ToLower(word)
-				case "cap":
-					word = capitalizeWord(word)
-				}
-				for j, r := range word {
-					runes[start+j] = r
-				}
-			}
-			before = string(runes)
+		}
+		if index == -1 {
+			return match
 		}
 
-		text = before + after
-	}
+		for i := 0; i < count && index+i < len(words); i++ {
+			switch mod {
+			case "up":
+				words[index+i] = strings.ToUpper(words[index+i])
+			case "low":
+				words[index+i] = strings.ToLower(words[index+i])
+			case "cap":
+				words[index+i] = strings.Title(strings.ToLower(words[index+i]))
+			}
+		}
 
-	text = helpers.SpaceBeforePunctPattern.ReplaceAllString(text, "$1")
-	text = helpers.MultipleSpacesPattern.ReplaceAllString(text, " ")
-	text = strings.TrimSpace(text)
-
-	return text
-}
-
-func capitalizeWord(word string) string {
-	if len(word) == 0 {
-		return word
-	}
-	runes := []rune(word)
-	runes[0] = unicode.ToUpper(runes[0])
-	for i := 1; i < len(runes); i++ {
-		runes[i] = unicode.ToLower(runes[i])
-	}
-	return string(runes)
+		return strings.Join(words, " ")
+	})
 }

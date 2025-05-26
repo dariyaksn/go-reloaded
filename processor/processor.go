@@ -7,9 +7,10 @@ func Process(text string) string {
 	text = SpaceAfterPunctuation(text)
 	text = SpaceBeforeClose(text)
 	text = ProcessHex(text)
-	
+
 	text = ProcessBin(text)
 	text = ProcessCases(text)
+	text = FixArticles(text)
 	return text
 }
 

@@ -11,7 +11,7 @@ var (
 	CasePattern             = regexp.MustCompile(`\(\s*(up|low|cap)\s*(?:,\s*(-?\d+))?\s*\)`)
 	SingleQuotesPattern     = regexp.MustCompile(`'\s*(.*?)\s*'`)
 	DoubleQuotesPattern     = regexp.MustCompile(`"\s*(.*?)\s*"`)
-	ArticlePattern          = regexp.MustCompile(`\b(a|A)\s+([aeiouAEIOUhH])\w*`)
+	ArticlePattern          = regexp.MustCompile(`(?i)(\s|^|[^a-z0-9])(a)\s*('{0,1}|"{0,1})\s*(a|e|i|o|u|h)`)
 	EllipsisPattern         = regexp.MustCompile(`(\.\s*){2,}\.`)
 	PunctuationPattern      = regexp.MustCompile(`\s*([.,!?;:])\s*`)
 	SpacesPattern           = regexp.MustCompile(`\s+`)
