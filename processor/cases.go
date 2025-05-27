@@ -1,50 +1,68 @@
 package processor
 
 import (
-	"regexp"
+	"reloaded/helpers"
 	"strconv"
 	"strings"
 )
 
-var casePattern = regexp.MustCompile(`([A-Za-z]+)\s*\((up|low|cap)(?:,(\d+))?\)`)
-
 func ProcessCases(text string) string {
-	return casePattern.ReplaceAllStringFunc(text, func(match string) string {
-		matches := casePattern.FindStringSubmatch(match)
-		// word := matches[1]
-		mod := matches[2]
-		countStr := matches[3]
-
-		count := 1
-		if countStr != "" {
-			if c, err := strconv.Atoi(countStr); err == nil {
-				count = c
-			}
-		}
-
-		words := strings.Fields(text)
-		index := -1
-		for i, w := range words {
-			if strings.Contains(w, match) {
-				index = i
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		for {
+			loc := helpers.CasePattern.FindStringIndex(line)
+			if loc == nil {
 				break
 			}
-		}
-		if index == -1 {
-			return match
-		}
 
-		for i := 0; i < count && index+i < len(words); i++ {
-			switch mod {
-			case "up":
-				words[index+i] = strings.ToUpper(words[index+i])
-			case "low":
-				words[index+i] = strings.ToLower(words[index+i])
-			case "cap":
-				words[index+i] = strings.Title(strings.ToLower(words[index+i]))
+			match := line[loc[0]:loc[1]]
+			submatches := helpers.CasePattern.FindStringSubmatch(match)
+			mod := strings.ToLower(submatches[1])
+			countStr := submatches[2]
+
+			count := 1
+			if countStr != "" {
+				if c, err := strconv.Atoi(countStr); err == nil {
+					count = c
+				}
 			}
-		}
 
-		return strings.Join(words, " ")
-	})
+			before := line[:loc[0]]
+			after := line[loc[1]:]
+			words := strings.Fields(before)
+
+			if len(words) == 0 {
+				line = before + after
+				continue
+			}
+
+			start := len(words) - count
+			if start < 0 {
+				start = 0
+			}
+
+			for j := start; j < len(words); j++ {
+				switch mod {
+				case "up":
+					words[j] = strings.ToUpper(words[j])
+				case "low":
+					words[j] = strings.ToLower(words[j])
+				case "cap":
+					words[j] = capitalize(words[j])
+				}
+			}
+
+			newBefore := strings.Join(words, " ")
+			line = newBefore + after
+		}
+		lines[i] = line
+	}
+	return strings.Join(lines, "\n")
+}
+
+func capitalize(word string) string {
+	if len(word) == 0 {
+		return ""
+	}
+	return strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
 }

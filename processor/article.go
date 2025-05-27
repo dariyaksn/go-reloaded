@@ -5,32 +5,63 @@ import (
 	"strings"
 )
 
-func FixArticles(text string) string {
-	lines := strings.Split(text, "\n")
-	for i, line := range lines {
-		for {
-			modifiedLine := helpers.ArticlePattern.ReplaceAllStringFunc(line, func(s string) string {
-				parts := helpers.ArticlePattern.FindStringSubmatch(s)
-				if len(parts) < 3 {
-					return s
-				}
-				whitespace := parts[1]
-				a := parts[2]
-				quote := parts[3]
-				rest := parts[4]
+var anExceptions = map[string]bool{
+	"honest": true,
+	"hour":   true,
+	"honor":  true,
+	"heir":   true,
+}
 
-				if a == "A" {
-					return whitespace + "An " + quote + rest
-				} else {
-					return whitespace + "an " + quote + rest
-				}
-			})
-			if modifiedLine == line {
-				break
-			}
-			line = modifiedLine
+var aExceptions = map[string]bool{
+	"user":     true,
+	"unicorn":  true,
+	"universe": true,
+	"unit":     true,
+	"europe":   true,
+	"utensil":  true,
+	"ufo":      true, // для проверки через lower-case
+}
+
+func FixArticles(text string) string {
+	return helpers.ArticlePattern.ReplaceAllStringFunc(text, func(match string) string {
+		parts := helpers.ArticlePattern.FindStringSubmatch(match)
+		if len(parts) < 5 {
+			return match
 		}
-		lines[i] = line
-	}
-	return strings.Join(lines, "\n")
+
+		space := parts[1]
+		article := parts[2]
+		quote := parts[3]
+		word := parts[4]
+
+		wordLower := strings.ToLower(word)
+		first := wordLower[0]
+
+		correctArticle := "a"
+
+		if anExceptions[wordLower] {
+			correctArticle = "an"
+		} else if aExceptions[wordLower] {
+			correctArticle = "a"
+		} else if isVowel(first) {
+			correctArticle = "an"
+		} else if first == 'h' {
+			correctArticle = "a"
+		}
+
+		if isUpper(article[0]) {
+			correctArticle = strings.Title(correctArticle)
+		}
+
+		// Здесь пробел между article и word идет после quote
+		return space + correctArticle + quote + " " + word
+	})
+}
+
+func isVowel(ch byte) bool {
+	return strings.ContainsRune("aeiou", rune(ch))
+}
+
+func isUpper(ch byte) bool {
+	return ch >= 'A' && ch <= 'Z'
 }

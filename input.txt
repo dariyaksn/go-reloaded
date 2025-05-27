@@ -1,1 +1,62 @@
-value (hex)
+FF
+FF 
+a apple
+
+an house
+
+an user
+
+a orange
+
+1010 (bin) (hex)
+
+1010 (bin)
+
+10 (hex)
+
+a heir
+
+a octopus
+
+an universe
+
+a OCTOPUS
+
+dami dary (cap, 2) 
+
+1010 (bin) 
+10       (hex) 
+
+gfdhgc hfjytf hjh tfyt 10 (bin) 
+
+dami dary (cap, 2)
+dami dary (cap, 2) 
+dami dary (cap)
+dami dary (up)
+dami dary (low)
+I should stop SHOUTING (low) 
+Welcome to the Brooklyn bridge (cap)
+HELLO WORLD (low, 2) 
+I should stop SHOUTING (low)
+Ready, set, go (up) !
+Ready, set, go (up) !
+I should stop SHOUTING (low)
+HELLO WORLD (low, 2) 
+
+AAAA(low)
+
+awdAad(cap)
+
+aaaAAA(up)
+
+aaaa alima (up, 2) hello what 
+aaaa alima (up, 2) hello what 
+aaaa alima (up, 2) hello what 
+aaaAAA(up)
+aaaa alima (up, 2) hello what
+damy dari (up, 2) besties 
+
+A apple grow on the tree
+
+7D (hex) files were added
+It has been 10 (bin) years

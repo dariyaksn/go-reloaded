@@ -4,13 +4,13 @@ import "regexp"
 
 var (
 	HexPattern              = regexp.MustCompile(`^[0-9A-Fa-f]+$`)
-	UpPattern               = regexp.MustCompile(`([A-Za-z]+)\s*\((up)(?:,(\d+))?\)`)
-	LowPattern              = regexp.MustCompile(`([A-Za-z]+)\s*\((low)(?:,(\d+))?\)`)
-	CapPattern              = regexp.MustCompile(`([A-Za-z]+)\s*\((cap)(?:,(\d+))?\)`)
-	CasePattern             = regexp.MustCompile(`\(\s*(up|low|cap)\s*(?:,\s*(-?\d+))?\s*\)`)
+	HexTagPattern           = regexp.MustCompile(`^\(hex\)$`)
+	BinPattern              = regexp.MustCompile(`^[01]+$`)
+	BinTagPattern           = regexp.MustCompile(`^\(bin\)$`)
+	CasePattern             = regexp.MustCompile(`(?i)\((up|low|cap)(?:\s*,\s*(\d+))?\)`)
 	SingleQuotesPattern     = regexp.MustCompile(`'\s*(.*?)\s*'`)
 	DoubleQuotesPattern     = regexp.MustCompile(`"\s*(.*?)\s*"`)
-	ArticlePattern          = regexp.MustCompile(`(?i)(\s|^|[^a-z0-9])(a)\s*('{0,1}|"{0,1})\s*(a|e|i|o|u|h)`)
+	ArticlePattern          = regexp.MustCompile(`(?i)(\s|^|[^a-z0-9])\b(a|an)\b\s*('{0,1}|"{0,1})(\w+)`)
 	EllipsisPattern         = regexp.MustCompile(`(\.\s*){2,}\.`)
 	PunctuationPattern      = regexp.MustCompile(`\s*([.,!?;:])\s*`)
 	SpacesPattern           = regexp.MustCompile(`\s+`)
