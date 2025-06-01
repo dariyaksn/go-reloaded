@@ -8,14 +8,17 @@ import (
 )
 
 func main() {
-	inputFile, err := os.Open("input.txt")
+
+	args := os.Args[1:]
+
+	inputFile, err := os.Open(args[0])
 	if err != nil {
 		fmt.Println("Ошибка открытия input.txt:", err)
 		return
 	}
 	defer inputFile.Close()
 
-	outputFile, err := os.Create("result.txt")
+	outputFile, err := os.Create(args[1])
 	if err != nil {
 		fmt.Println("Ошибка создания result.txt:", err)
 		return

@@ -3,53 +3,42 @@ package processor
 import (
 	"reloaded/helpers"
 	"strconv"
-	"strings"
 )
 
 func FixConvert(text string) string {
-	lines := strings.Split(text, "\n")
-	for i, line := range lines {
-		words := strings.Split(line, " ")
-		j := 0
-		for j < len(words) {
-			word := words[j]
-			if len(word) > 5 && (word[len(word)-5:] == "(hex)" || word[len(word)-5:] == "(bin)") {
-				num := word[:len(word)-5]
-				if helpers.HexTagPattern.MatchString("(hex)") && word[len(word)-5:] == "(hex)" {
-					if helpers.HexPattern.MatchString(num) {
-						if decimal, err := strconv.ParseInt(num, 16, 64); err == nil {
-							words[j] = strconv.FormatInt(decimal, 10)
-						}
-					}
-				} else if helpers.BinTagPattern.MatchString("(bin)") && word[len(word)-5:] == "(bin)" {
-					if helpers.BinPattern.MatchString(num) {
-						if decimal, err := strconv.ParseInt(num, 2, 64); err == nil {
-							words[j] = strconv.FormatInt(decimal, 10)
-						}
-					}
-				}
-				j++
-			} else if helpers.HexTagPattern.MatchString(word) && j > 0 {
-				if helpers.HexPattern.MatchString(words[j-1]) {
-					if decimal, err := strconv.ParseInt(words[j-1], 16, 64); err == nil {
-						words[j-1] = strconv.FormatInt(decimal, 10)
-					}
-				}
-				words = append(words[:j], words[j+1:]...)
-				j--
-			} else if helpers.BinTagPattern.MatchString(word) && j > 0 {
-				if helpers.BinPattern.MatchString(words[j-1]) {
-					if decimal, err := strconv.ParseInt(words[j-1], 2, 64); err == nil {
-						words[j-1] = strconv.FormatInt(decimal, 10)
-					}
-				}
-				words = append(words[:j], words[j+1:]...)
-				j--
-			} else {
-				j++
+	converted := true
+	for converted {
+		converted = false
+
+		// bin: 101001 (bin)
+		text = helpers.BinTagPattern.ReplaceAllStringFunc(text, func(match string) string {
+			sub := helpers.BinTagPattern.FindStringSubmatch(match)
+			if len(sub) < 2 {
+				return match
 			}
-		}
-		lines[i] = strings.Join(words, " ")
+			if val, err := strconv.ParseInt(sub[1], 2, 64); err == nil {
+				converted = true
+				return strconv.FormatInt(val, 10)
+			}
+			return match
+		})
+
+		// hex: ffffff (hex)
+		text = helpers.HexTagPattern.ReplaceAllStringFunc(text, func(match string) string {
+			sub := helpers.HexTagPattern.FindStringSubmatch(match)
+			if len(sub) < 2 {
+				return match
+			}
+			if val, err := strconv.ParseInt(sub[1], 16, 64); err == nil {
+				converted = true
+				return strconv.FormatInt(val, 10)
+			}
+			return match
+		})
+
+		// Убираем оставшиеся теги (bin) / (hex), если стояли отдельно
+		text = helpers.StandaloneBinPattern.ReplaceAllString(text, "")
+		text = helpers.StandaloneHexPattern.ReplaceAllString(text, "")
 	}
-	return strings.Join(lines, "\n")
+	return text
 }

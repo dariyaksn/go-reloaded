@@ -3,15 +3,15 @@ package helpers
 import "regexp"
 
 var (
-	HexPattern    = regexp.MustCompile(`^[0-9A-Fa-f]+$`)
-    HexTagPattern = regexp.MustCompile(`^\(hex\)$`)
-    BinPattern    = regexp.MustCompile(`^[01]+$`)
-    BinTagPattern = regexp.MustCompile(`^\(bin\)$`)
-	CasePattern     = regexp.MustCompile(`(?i)\((up|low|cap)(?:\s*,\s*(\d+))?\)`)
-	QuotesRegex     = regexp.MustCompile(`(['"]).*?['"]`)
-	ArticlePattern  = regexp.MustCompile(`(?i)(\s|^|[^a-z0-9])\b(a|an)\b\s*('{0,1}|"{0,1})(\w+)`)
-	EllipsisPattern = regexp.MustCompile(`(\.\s*){2,}\.`)
-
+	BinTagPattern = regexp.MustCompile(`(?i)([01]+)\s*\(\s*bin\s*\)`)
+	HexTagPattern = regexp.MustCompile(`(?i)([0-9a-fA-F]+)\s*\(\s*hex\s*\)`)
+	// для отдельных стоящих тегов
+	StandaloneBinPattern = regexp.MustCompile(`(?i)\(\s*bin\s*\)`)
+	StandaloneHexPattern = regexp.MustCompile(`(?i)\(\s*hex\s*\)`)
+	CasePattern          = regexp.MustCompile(`(?i)\((up|low|cap)(?:\s*,\s*(\d+))?\)`)
+	QuotesRegex          = regexp.MustCompile(`(['"]).*?['"]`)
+	ArticlePattern       = regexp.MustCompile(`(?i)(\s|^|[^a-z0-9])\b(a|an)\b\s*('{0,1}|"{0,1})(\w+)`)
+	//punctuation
 	RemoveSpaceBetweenWords = regexp.MustCompile(`[ \t]+`)
 	RemoveSpace             = regexp.MustCompile(`(\S)\s+([.,!?:;])`)
 	AddSpace                = regexp.MustCompile(`([.,!?:;])([^\s.,!?:;'"])`)
