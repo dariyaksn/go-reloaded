@@ -1,25 +1,21 @@
 package processor
 
 import (
-	"regexp"
 	"reloaded/helpers"
 	"strings"
 )
 
-func RemoveExtraSpaces(text string) string {
-	return helpers.SpacesPattern.ReplaceAllString(strings.TrimSpace(text), " ")
-}
-
-func SpaceBeforePunctuation(text string) string {
-	return helpers.PunctuationPattern.ReplaceAllString(text, "$1")
-}
-
-func SpaceAfterPunctuation(text string) string {
-	re := regexp.MustCompile(`([.,!?;:])([^\s"'])`)
-	return re.ReplaceAllString(text, "$1 $2")
-}
-
-func SpaceBeforeClose(text string) string {
-	re := regexp.MustCompile(`\s+([)\]\}])`)
-	return re.ReplaceAllString(text, "$1")
+// 1
+func FormatPunctuation(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if strings.TrimSpace(line) != "" {
+			line = helpers.RemoveSpaceBetweenWords.ReplaceAllString(line, " ")
+			line = helpers.RemoveSpace.ReplaceAllString(line, "$1$2")
+			line = helpers.AddSpace.ReplaceAllString(line, "$1 $2")
+			line = strings.TrimSpace(line)
+			lines[i] = line
+		}
+	}
+	return strings.Join(lines, "\n")
 }

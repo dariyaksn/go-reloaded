@@ -8,61 +8,105 @@ import (
 
 func ProcessCases(text string) string {
 	lines := strings.Split(text, "\n")
-	for i, line := range lines {
-		for {
-			loc := helpers.CasePattern.FindStringIndex(line)
-			if loc == nil {
-				break
-			}
-
-			match := line[loc[0]:loc[1]]
-			submatches := helpers.CasePattern.FindStringSubmatch(match)
-			mod := strings.ToLower(submatches[1])
-			countStr := submatches[2]
-
-			count := 1
-			if countStr != "" {
-				if c, err := strconv.Atoi(countStr); err == nil {
-					count = c
-				}
-			}
-
-			before := line[:loc[0]]
-			after := line[loc[1]:]
-			words := strings.Fields(before)
-
-			if len(words) == 0 {
-				line = before + after
-				continue
-			}
-
-			start := len(words) - count
-			if start < 0 {
-				start = 0
-			}
-
-			for j := start; j < len(words); j++ {
-				switch mod {
-				case "up":
-					words[j] = strings.ToUpper(words[j])
-				case "low":
-					words[j] = strings.ToLower(words[j])
-				case "cap":
-					words[j] = capitalize(words[j])
-				}
-			}
-
-			newBefore := strings.Join(words, " ")
-			line = newBefore + after
-		}
-		lines[i] = line
+	for i := range lines {
+		lines[i] = processLine(lines[i])
 	}
 	return strings.Join(lines, "\n")
 }
 
-func capitalize(word string) string {
-	if len(word) == 0 {
-		return ""
+func processLine(line string) string {
+	for {
+		lastOpen := strings.LastIndex(line, "(")
+		if lastOpen == -1 {
+			break
+		}
+
+		closePos := findClosingBracket(line[lastOpen:])
+		if closePos == -1 {
+			break
+		}
+		closePos += lastOpen
+
+		if closePos >= len(line) {
+			break
+		}
+
+		fullMatch := line[lastOpen : closePos+1]
+		submatches := helpers.CasePattern.FindStringSubmatch(fullMatch)
+		if len(submatches) == 0 {
+			line = line[:lastOpen] + line[closePos+1:]
+			continue
+		}
+
+		mod := strings.ToLower(submatches[1])
+		count := 1
+		if len(submatches) > 2 && submatches[2] != "" {
+			if c, err := strconv.Atoi(submatches[2]); err == nil {
+				count = c
+			}
+		}
+
+		contentStart := lastOpen + len(submatches[0])
+		if contentStart > closePos {
+			contentStart = closePos
+		}
+
+		content := line[contentStart:closePos]
+		processedContent := processLine(content)
+
+		before := line[:lastOpen]
+		words := strings.Fields(before)
+
+		start := len(words) - count
+		if start < 0 {
+			start = 0
+		}
+
+		for j := start; j < len(words); j++ {
+			switch mod {
+			case "up":
+				words[j] = strings.ToUpper(words[j])
+			case "low":
+				words[j] = strings.ToLower(words[j])
+			case "cap":
+				if len(words[j]) > 0 {
+					words[j] = strings.ToUpper(words[j][:1]) + strings.ToLower(words[j][1:])
+				}
+			}
+		}
+
+		newBefore := strings.Join(words, " ")
+		after := line[closePos+1:]
+
+		// Если после команды идёт пунктуация — не ставим пробел
+		needsSpace := true
+		if len(after) > 0 {
+			firstChar := after[0]
+			if strings.ContainsRune(":.,;!?)]", rune(firstChar)) {
+				needsSpace = false
+			}
+		}
+
+		if needsSpace {
+			line = newBefore + " " + processedContent + after
+		} else {
+			line = newBefore + processedContent + after
+		}
 	}
-	return strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
+	return strings.TrimSpace(line)
+}
+
+func findClosingBracket(s string) int {
+	level := 0
+	for i, c := range s {
+		if c == '(' {
+			level++
+		} else if c == ')' {
+			level--
+			if level == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }

@@ -10,6 +10,10 @@ var anExceptions = map[string]bool{
 	"hour":   true,
 	"honor":  true,
 	"heir":   true,
+	"for":    true,
+	"nor":    true,
+	"but":    true,
+	"so":     true,
 }
 
 var aExceptions = map[string]bool{
@@ -18,8 +22,18 @@ var aExceptions = map[string]bool{
 	"universe": true,
 	"unit":     true,
 	"europe":   true,
+	"euro":     true,
+	"eurasian": true,
 	"utensil":  true,
-	"ufo":      true, // для проверки через lower-case
+	"ufo":      true,
+	"and":      true,
+	"or":       true,
+	"yet":      true,
+	"a":        true,
+	"i":        true,
+	"u":        true,
+	"e":        true,
+	"o":        true,
 }
 
 func FixArticles(text string) string {
