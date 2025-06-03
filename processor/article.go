@@ -1,19 +1,21 @@
 package processor
 
 import (
+	"fmt"
 	"reloaded/helpers"
 	"strings"
 )
 
 var anExceptions = map[string]bool{
-	"honest": true,
-	"hour":   true,
-	"honor":  true,
-	"heir":   true,
-	"for":    true,
-	"nor":    true,
-	"but":    true,
-	"so":     true,
+	"honored": true,
+	"honest":  true,
+	"hour":    true,
+	"honor":   true,
+	"heir":    true,
+	"for":     true,
+	"nor":     true,
+	"but":     true,
+	"so":      true,
 }
 
 var aExceptions = map[string]bool{
@@ -47,6 +49,7 @@ func FixArticles(text string) string {
 		article := parts[2]
 		quote := parts[3]
 		word := parts[4]
+		fmt.Printf("Проверка space: %#v\n", parts)
 
 		wordLower := strings.ToLower(word)
 		first := wordLower[0]
@@ -68,7 +71,7 @@ func FixArticles(text string) string {
 		}
 
 		// Здесь пробел между article и word идет после quote
-		return space + correctArticle + quote + " " + word
+		return space + correctArticle + " " + quote + word
 	})
 }
 

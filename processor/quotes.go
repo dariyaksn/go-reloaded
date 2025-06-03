@@ -1,88 +1,115 @@
 package processor
 
 import (
-	"reloaded/helpers"
 	"strings"
 )
 
+var (
+	contractions = map[string]bool{
+		"t": true, "ll": true, "ve": true, "m": true,
+		"s": true, "re": true, "d": true,
+	}
+	articles = map[string]bool{
+		"a": true, "an": true, "the": true,
+	}
+)
+
 func ProcessQuotes(text string) string {
-	return helpers.QuotesRegex.ReplaceAllStringFunc(text, func(match string) string {
-		// Удаляем внешние пробелы для анализа
-		trimmedMatch := strings.TrimSpace(match)
-		if len(trimmedMatch) < 2 {
-			return match
+	var result strings.Builder
+	i := 0
+	n := len(text)
+
+	for i < n {
+		// Handle contractions with possible spaces around apostrophe
+		if i+1 < n && text[i] == '\'' {
+			// Case: "I' m" or "I 'm" or "I ' m"
+			// Look for contraction after apostrophe
+			j := i + 1
+			// Skip spaces after apostrophe
+			for j < n && text[j] == ' ' {
+				j++
+			}
+			if j < n {
+				// Check if next character forms a contraction
+				contractionEnd := j + 1
+				for contractionEnd < n && !isSpaceOrPunctuation(text[contractionEnd]) {
+					contractionEnd++
+				}
+				contraction := text[j:contractionEnd]
+				if contractions[contraction] {
+					// Now look for spaces before apostrophe
+					k := i - 1
+					for k >= 0 && text[k] == ' ' {
+						k--
+					}
+					if k >= 0 {
+						// Write everything up to the word before apostrophe
+						result.WriteString(text[:k+1])
+						// Write contraction without spaces
+						result.WriteByte('\'')
+						result.WriteString(contraction)
+						// Skip ahead
+						i = contractionEnd
+						text = text[i:]
+						n = len(text)
+						i = 0
+						continue
+					}
+				}
+			}
 		}
 
-		// Определяем тип кавычки
-		quoteChar := trimmedMatch[0:1]
-		if quoteChar != "'" && quoteChar != `"` {
-			return match
+		if text[i] == '\'' || text[i] == '"' {
+			quoteChar := text[i]
+			start := i
+			i++
+
+			// Find closing quote
+			for i < n && text[i] != quoteChar {
+				i++
+			}
+
+			if i < n && text[i] == quoteChar {
+				content := text[start+1 : i]
+				trimmed := strings.TrimSpace(content)
+
+				if shouldPreserve(content) {
+					result.WriteByte(quoteChar)
+					result.WriteString(content)
+					result.WriteByte(quoteChar)
+				} else {
+					result.WriteByte(quoteChar)
+					result.WriteString(trimmed)
+					result.WriteByte(quoteChar)
+				}
+				i++
+			} else {
+				// No closing quote found
+				result.WriteString(text[start:i])
+			}
+		} else {
+			result.WriteByte(text[i])
+			i++
 		}
-
-		// Извлекаем содержимое между кавычками
-		content := trimmedMatch[1 : len(trimmedMatch)-1]
-		trimmedContent := strings.TrimSpace(content)
-
-		// Проверяем на артикли (a/an/the)
-		if isArticle(trimmedContent) {
-			// Получаем следующее слово после кавычек
-			nextWord := getNextWord(text, match)
-
-			// Корректируем артикль при необходимости
-			correctedArticle := correctArticle(trimmedContent, nextWord)
-
-			// Возвращаем исправленный артикль в кавычках
-			return quoteChar + correctedArticle + quoteChar
-		}
-
-		// Остальная обработка (как раньше)
-		if strings.Contains(content, quoteChar) {
-			return match
-		}
-
-		if trimmedContent == "" {
-			return match
-		}
-
-		return quoteChar + trimmedContent + quoteChar
-	})
-}
-
-func isArticle(word string) bool {
-	lower := strings.ToLower(word)
-	return lower == "a" || lower == "an" || lower == "the"
-}
-
-func correctArticle(article, nextWord string) string {
-	if len(nextWord) == 0 {
-		return article
 	}
 
-	firstLetter := strings.ToLower(nextWord[0:1])
-	needsAn := strings.ContainsAny(firstLetter, "aeiouh")
+	return result.String()
+}
 
-	current := strings.ToLower(article)
+func isSpaceOrPunctuation(c byte) bool {
+	return c == ' ' || c == ',' || c == '.' || c == '!' || c == '?' || c == ';'
+}
 
+func shouldPreserve(s string) bool {
+	s = strings.ToLower(strings.TrimSpace(s))
 	switch {
-	case current == "a" && needsAn:
-		return "an"
-	case current == "an" && !needsAn:
-		return "a"
+	case s == "":
+		return true
+	case len(s) == 1 && (s == "a" || s == "i"):
+		return true
+	case articles[s]:
+		return true
 	default:
-		return article
+		return false
 	}
-}
-
-func getNextWord(text, match string) string {
-	pos := strings.Index(text, match) + len(match)
-	if pos >= len(text) {
-		return ""
-	}
-
-	remaining := text[pos:]
-	fields := strings.Fields(remaining)
-	if len(fields) > 0 {
-		return fields[0]
-	}
-	return ""
 }
