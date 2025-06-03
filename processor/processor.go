@@ -7,6 +7,7 @@ func Process(text string) string {
 	// fmt.Println(text)
 	text = FixConvert(text)
 	text = Case(text)
+	text = FormatPunctuation(text)
 	text = Quotes(text)
 	fmt.Println(text)
 	// text = FormatPunctuation(text)  // потом знаки препинания и пробелы
