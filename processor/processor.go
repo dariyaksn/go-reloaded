@@ -6,14 +6,11 @@ func Process(text string) string {
 	text = FormatPunctuation(text)
 	// fmt.Println(text)
 	text = FixConvert(text)
-	text = ProcessCases(text)
-	text = formatQuotes(text)
+	text = Case(text)
+	text = Quotes(text)
 	fmt.Println(text)
 	// text = FormatPunctuation(text)  // потом знаки препинания и пробелы
 	text = FixArticles(text) // потом артикли
-	text = FormatPunctuation(text)
 
-
-	
 	return text
 }

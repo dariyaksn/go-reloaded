@@ -1,112 +1,100 @@
 package processor
 
 import (
-	"reloaded/helpers"
+	"regexp"
 	"strconv"
 	"strings"
 )
 
-func ProcessCases(text string) string {
-	lines := strings.Split(text, "\n")
-	for i := range lines {
-		lines[i] = processLine(lines[i])
-	}
-	return strings.Join(lines, "\n")
+func toUp(str string) string {
+	return strings.ToUpper(str) + " "
 }
 
-func processLine(line string) string {
+func toLow(str string) string {
+	return strings.ToLower(str) + " "
+}
+
+func cap(str string) string {
+	if len(str) == 0 {
+		return str
+	}
+	first := string(str[0])
+	rest := ""
+	if len(str) > 1 {
+		rest = strings.ToLower(str[1:])
+	}
+	switch first {
+	case "'", "\"", "(":
+		if len(str) > 1 {
+			return first + strings.ToUpper(string(str[1])) + rest[1:] + " "
+		}
+		return first
+	default:
+		return strings.ToUpper(first) + rest + " "
+	}
+}
+
+func Case(text string) string {
+	re := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*(?:,\s*(\d+)\s*)?\)`)
+
 	for {
-		lastOpen := strings.LastIndex(line, "(")
-		if lastOpen == -1 {
-			break
-		}
-
-		closePos := findClosingBracket(line[lastOpen:])
-		if closePos == -1 {
-			break
-		}
-		closePos += lastOpen
-
-		if closePos >= len(line) {
-			break
-		}
-
-		fullMatch := line[lastOpen : closePos+1]
-		submatches := helpers.CasePattern.FindStringSubmatch(fullMatch)
-		if len(submatches) == 0 {
-			line = line[:lastOpen] + line[closePos+1:]
-			continue
-		}
-
-		mod := strings.ToLower(submatches[1])
-		count := 1
-		if len(submatches) > 2 && submatches[2] != "" {
-			if c, err := strconv.Atoi(submatches[2]); err == nil {
-				count = c
+		changed := false
+		text = re.ReplaceAllStringFunc(text, func(match string) string {
+			parts := re.FindStringSubmatch(match)
+			if len(parts) < 4 {
+				return match
 			}
-		}
 
-		contentStart := lastOpen + len(submatches[0])
-		if contentStart > closePos {
-			contentStart = closePos
-		}
+			prefix := parts[1]
+			cmd := strings.ToLower(parts[2])
+			numStr := parts[3]
 
-		content := line[contentStart:closePos]
-		processedContent := processLine(content)
+			words := strings.Fields(prefix)
+			if len(words) == 0 {
+				return match
+			}
 
-		before := line[:lastOpen]
-		words := strings.Fields(before)
-
-		start := len(words) - count
-		if start < 0 {
-			start = 0
-		}
-
-		for j := start; j < len(words); j++ {
-			switch mod {
-			case "up":
-				words[j] = strings.ToUpper(words[j])
-			case "low":
-				words[j] = strings.ToLower(words[j])
-			case "cap":
-				if len(words[j]) > 0 {
-					words[j] = strings.ToUpper(words[j][:1]) + strings.ToLower(words[j][1:])
+			// Apply the transformation
+			if numStr == "" {
+				// Single word transformation
+				last := len(words) - 1
+				switch cmd {
+				case "up":
+					words[last] = toUp(words[last])
+				case "low":
+					words[last] = toLow(words[last])
+				case "cap":
+					words[last] = cap(words[last])
+				}
+			} else {
+				// Multiple words transformation
+				n, err := strconv.Atoi(numStr)
+				if err != nil || n > len(words) {
+					n = len(words)
+				}
+				start := len(words) - n
+				if start < 0 {
+					start = 0
+				}
+				for i := start; i < len(words); i++ {
+					switch cmd {
+					case "up":
+						words[i] = toUp(words[i])
+					case "low":
+						words[i] = toLow(words[i])
+					case "cap":
+						words[i] = cap(words[i])
+					}
 				}
 			}
-		}
 
-		newBefore := strings.Join(words, " ")
-		after := line[closePos+1:]
+			changed = true
+			return strings.Join(words, " ")
+		})
 
-		// Если после команды идёт пунктуация — не ставим пробел
-		needsSpace := true
-		if len(after) > 0 {
-			firstChar := after[0]
-			if strings.ContainsRune(":.,;!?)]", rune(firstChar)) {
-				needsSpace = false
-			}
-		}
-
-		if needsSpace {
-			line = newBefore + " " + processedContent + after
-		} else {
-			line = newBefore + processedContent + after
+		if !changed {
+			break
 		}
 	}
-	return strings.TrimSpace(line)
-}
-
-func findClosingBracket(s string) int {
-	level := 0
-	for i, c := range s {
-		if c == '(' {
-			level++
-		} else if c == ')' {
-			level--
-			if level == 0 {
-				return i
-			}
-		}
-	}
-	return -1
+	return text
 }

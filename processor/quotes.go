@@ -1,116 +1,91 @@
 package processor
 
 import (
+	"fmt"
 	"regexp"
 	"strings"
-	"unicode"
+	"time"
 )
 
-var contractions = map[string]bool{
-	"'t":  true,
-	"'ll": true,
-	"'ve": true,
-	"'m":  true,
-	"'s":  true,
-	"'re": true,
-	"'d":  true,
-}
+func Quotes(text string) string {
+	lines := strings.Split(text, "\n")
 
-func formatQuotes(text string) string {
-	processEmptyQuotes := func(text string) string {
-		reEmptyDouble := regexp.MustCompile(`"{2,}`)
-		text = reEmptyDouble.ReplaceAllStringFunc(text, func(match string) string {
-			pairs := len(match) / 2
-			result := make([]string, pairs)
-			for i := 0; i < pairs; i++ {
-				result[i] = `""`
-			}
-			return strings.Join(result, " ")
-		})
-
-		reEmptySingle := regexp.MustCompile(`'{2,}`)
-		text = reEmptySingle.ReplaceAllStringFunc(text, func(match string) string {
-			pairs := len(match) / 2
-			result := make([]string, pairs)
-			for i := 0; i < pairs; i++ {
-				result[i] = "''"
-			}
-			return strings.Join(result, " ")
-		})
-		return text
-	}
-
-	isPunctuation := func(r rune) bool {
-		return unicode.IsPunct(r) || unicode.IsSpace(r)
-	}
-
-	isContraction := func(text string, pos int) bool {
-		for contraction := range contractions {
-			if pos+len(contraction) <= len(text) && text[pos:pos+len(contraction)] == contraction {
-				return true
+	for i, line := range lines {
+		apandpunc := true
+		for _, ch := range line {
+			if ch != '\'' && !strings.ContainsRune(".,!?:;", ch) {
+				apandpunc = false
+				break
 			}
 		}
-		return false
-	}
 
-	processContractions := func(content string) string {
-		for contraction := range contractions {
-			content = strings.ReplaceAll(content, "' "+contraction[1:], contraction)
+		if apandpunc && len(line) > 0 {
+			var processed []rune
+			count := 0
+			for j := 0; j < len(line); j++ {
+				if line[j] == '\'' {
+					count++
+					processed = append(processed, '\'')
+					if count == 2 {
+						if j+1 < len(line) && line[j+1] == '\'' {
+							processed = append(processed, ' ')
+						}
+						count = 0
+					}
+				} else {
+					count = 0
+					processed = append(processed, rune(line[j]))
+				}
+			}
+			line = string(processed)
+			line = regexp.MustCompile(`\s+([.,!?:;])`).ReplaceAllString(line, "$1")
+			line = regexp.MustCompile(`([.,!?:;])([^.,!?:;'\\s])`).ReplaceAllString(line, "$1 $2")
+			lines[i] = line
+			continue
 		}
-		return content
-	}
 
-	processDoubleQuotes := func(text string) string {
-		reDouble := regexp.MustCompile(`"([^"]*)"`)
-		return reDouble.ReplaceAllStringFunc(text, func(match string) string {
-			if match == `""` {
-				return match
-			}
-			content := match[1 : len(match)-1]
-			content = strings.TrimSpace(content)
-			content = processContractions(content)
-
-			pos := strings.Index(text, match) + len(match)
-			if pos < len(text) && !isPunctuation(rune(text[pos])) {
-				return `"` + content + `" `
-			}
-			return `"` + content + `"`
+		change := fmt.Sprintf("__APOSTROPHE_%d_", time.Now().UnixNano())
+		line = regexp.MustCompile(`\b(\w+)'(\w+)\b`).ReplaceAllStringFunc(line, func(match string) string {
+			return strings.ReplaceAll(match, "'", change)
 		})
-	}
 
-	processSingleQuotes := func(text string) string {
-		reSingle := regexp.MustCompile(`'([^']*)'`)
-		return reSingle.ReplaceAllStringFunc(text, func(match string) string {
-			if match == "''" {
-				return match
+		var newline strings.Builder
+		count := 0
+		for j := 0; j < len(line); j++ {
+			if line[j] == '\'' {
+				count++
+				newline.WriteByte('\'')
+				if count == 2 {
+					if j+1 < len(line) && line[j+1] == '\'' {
+						newline.WriteByte(' ')
+					}
+					count = 0
+				}
+			} else {
+				count = 0
+				newline.WriteByte(line[j])
 			}
-			content := match[1 : len(match)-1]
-			content = strings.TrimSpace(content)
-			content = processContractions(content)
+		}
+		line = newline.String()
 
-			pos := strings.Index(text, match) + len(match)
-
-			if pos < len(text) && isContraction(text, pos-1) {
-				return "'" + content + "'"
-			}
-
-			if pos < len(text) && !isPunctuation(rune(text[pos])) {
-				return "'" + content + "' "
+		// Новая логика обработки кавычек
+		reQuotes := regexp.MustCompile(`'\s*([^']+?)\s*'`)
+		countRepl := 0
+		line = reQuotes.ReplaceAllStringFunc(line, func(match string) string {
+			countRepl++
+			submatches := reQuotes.FindStringSubmatch(match)
+			content := ""
+			if len(submatches) == 2 {
+				content = submatches[1]
+			} else {
+				content = match
 			}
 			return "'" + content + "'"
 		})
+
+		line = strings.ReplaceAll(line, change, "'")
+		lines[i] = line
 	}
 
-	ProcessPunctuation := func(text string) string {
-		rePunctuation := regexp.MustCompile(`[""''][,.:;!?]\s*`)
-		return rePunctuation.ReplaceAllStringFunc(text, func(match string) string {
-			return match[:2] + " "
-		})
-	}
-
-	text = processEmptyQuotes(text)
-	text = processDoubleQuotes(text)
-	text = processSingleQuotes(text)
-	text = ProcessPunctuation(text)
-	return text
+	return strings.Join(lines, "\n")
 }
