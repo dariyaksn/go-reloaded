@@ -7,12 +7,13 @@ func Process(text string) string {
 	// fmt.Println(text)
 	text = FixConvert(text)
 	text = ProcessCases(text)
-	text = ProcessQuotes(text)
-	// text = SingleQuotes(text)
-	// text = removeUnpairedSingleQuotes(text)
+	text = formatQuotes(text)
 	fmt.Println(text)
 	// text = FormatPunctuation(text)  // потом знаки препинания и пробелы
 	text = FixArticles(text) // потом артикли
+	text = FormatPunctuation(text)
 
+
+	
 	return text
 }
