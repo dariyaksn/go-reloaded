@@ -7,8 +7,30 @@ import (
 
 // 1
 func FormatPunctuation(input string) string {
-	re := regexp.MustCompile(`\s(?P<punct>[.,;:!?])`)
-	input = re.ReplaceAllString(input, "$punct ")
-	input = strings.Join(strings.Fields(input), " ")
-	return strings.TrimSpace(input)
+	var changed bool
+	for {
+		changed = false
+		input = strings.TrimSpace(input)
+
+		// Удаляем лишние пробелы перед знаками препинания
+		re := regexp.MustCompile(`\s*([.,;:!?])`)
+		newInput := re.ReplaceAllString(input, "$1")
+		if newInput != input {
+			input = newInput
+			changed = true
+		}
+
+		// Удаляем лишние пробелы после знаков препинания
+		// re = regexp.MustCompile(`([.,;:!?])\s*`)
+		// newInput = re.ReplaceAllString(input, "$1 ")
+		// if newInput != input {
+		// 	input = newInput
+		// 	changed = true
+		// }
+
+		if !changed {
+			break
+		}
+	}
+	return input
 }
