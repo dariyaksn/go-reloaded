@@ -35,10 +35,13 @@ func cap(str string) string {
 }
 
 func Case(text string) string {
-	re := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*(?:,\s*(\d+)\s*)?\)`)
+	re := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*,\s*(-?\d+)\s*\)`)
+	simpleRe := regexp.MustCompile(`(?i)(.*?)\(\s*(up|low|cap)\s*\)`)
 
 	for {
 		changed := false
+
+		// Обработка сложных команд с параметром
 		text = re.ReplaceAllStringFunc(text, func(match string) string {
 			parts := re.FindStringSubmatch(match)
 			if len(parts) < 4 {
@@ -49,43 +52,73 @@ func Case(text string) string {
 			cmd := strings.ToLower(parts[2])
 			numStr := parts[3]
 
+			n, err := strconv.Atoi(numStr)
+			if err != nil {
+				return match
+			}
+
 			words := strings.Fields(prefix)
 			if len(words) == 0 {
 				return match
 			}
 
-			// Apply the transformation
-			if numStr == "" {
-				// Single word transformation
-				last := len(words) - 1
-				switch cmd {
-				case "up":
-					words[last] = toUp(words[last])
-				case "low":
-					words[last] = toLow(words[last])
-				case "cap":
-					words[last] = cap(words[last])
-				}
-			} else {
-				// Multiple words transformation
-				n, err := strconv.Atoi(numStr)
-				if err != nil || n > len(words) {
-					n = len(words)
-				}
+			var indexes []int
+			if n >= 0 {
 				start := len(words) - n
 				if start < 0 {
 					start = 0
 				}
 				for i := start; i < len(words); i++ {
+					indexes = append(indexes, i)
+				}
+			} else {
+				index := len(words) + n
+				if index < 0 {
+					index = 0
+				}
+				indexes = append(indexes, index)
+			}
+
+			for _, i := range indexes {
+				if i >= 0 && i < len(words) {
 					switch cmd {
 					case "up":
-						words[i] = toUp(words[i])
+						words[i] = toUp(strings.TrimSpace(words[i]))
 					case "low":
-						words[i] = toLow(words[i])
+						words[i] = toLow(strings.TrimSpace(words[i]))
 					case "cap":
-						words[i] = cap(words[i])
+						words[i] = cap(strings.TrimSpace(words[i]))
 					}
 				}
+			}
+
+			changed = true
+			return strings.Join(words, " ")
+		})
+
+		// Обработка простых команд без числа
+		text = simpleRe.ReplaceAllStringFunc(text, func(match string) string {
+			parts := simpleRe.FindStringSubmatch(match)
+			if len(parts) < 3 {
+				return match
+			}
+
+			prefix := parts[1]
+			cmd := strings.ToLower(parts[2])
+
+			words := strings.Fields(prefix)
+			if len(words) == 0 {
+				return match
+			}
+
+			last := len(words) - 1
+			switch cmd {
+			case "up":
+				words[last] = toUp(words[last])
+			case "low":
+				words[last] = toLow(words[last])
+			case "cap":
+				words[last] = cap(words[last])
 			}
 
 			changed = true
@@ -96,5 +129,6 @@ func Case(text string) string {
 			break
 		}
 	}
+
 	return text
 }
