@@ -12,13 +12,13 @@ func FormatPunctuation(input string) string {
 	re := regexp.MustCompile(`\s+([.,;:!?])`)
 	input = re.ReplaceAllString(input, "$1")
 
-	// Ставим ровно один пробел после , . ; : если его нет
-	re = regexp.MustCompile(`([.,;:])([^\s])`)
-	input = re.ReplaceAllString(input, "$1 $2")
+	// Преобразуем . . . или . .. или ... в ...
+	re = regexp.MustCompile(`(\. ?){3,}`)
+	input = re.ReplaceAllString(input, "...")
 
-	// Убираем пробелы перед !!, ?? и другими многократными знаками
-	re = regexp.MustCompile(`\s+(!+|\?+)`)
-	input = re.ReplaceAllString(input, "$1")
+	// Добавляем пробел после , . ; : если после них идёт буква или цифра
+	re = regexp.MustCompile(`([.,;:])([^\s.,;:!?])`)
+	input = re.ReplaceAllString(input, "$1 $2")
 
 	return input
 }
