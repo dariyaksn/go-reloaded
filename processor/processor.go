@@ -12,13 +12,14 @@ func fixDoubleWhitespaces(text string) string {
 
 func Process(text string) string {
 	text = FormatPunctuation(text)
+		text = fixDoubleWhitespaces(text)
 	// fmt.Println(text)
 	text = FixConvert(text)
 	text = Case(text)
 	text = FormatPunctuation(text)
 	text = Quotes(text)
 	fmt.Println(text)
-	// text = FormatPunctuation(text)  // потом знаки препинания и пробелы
+    // text = FormatPunctuation(text)  // потом знаки препинания и пробелы
 	text = FixArticles(text)          // потом артикли
 	text = fixDoubleWhitespaces(text) // убираем двойные пробелы
 

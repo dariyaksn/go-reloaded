@@ -5,32 +5,20 @@ import (
 	"strings"
 )
 
-// 1
 func FormatPunctuation(input string) string {
-	var changed bool
-	for {
-		changed = false
-		input = strings.TrimSpace(input)
+	input = strings.TrimSpace(input)
 
-		// Удаляем лишние пробелы перед знаками препинания
-		re := regexp.MustCompile(`\s*([.,;:!?])`)
-		newInput := re.ReplaceAllString(input, "$1")
-		if newInput != input {
-			input = newInput
-			changed = true
-		}
+	// Удаляем пробелы перед знаками препинания
+	re := regexp.MustCompile(`\s+([.,;:!?])`)
+	input = re.ReplaceAllString(input, "$1")
 
-		// Удаляем лишние пробелы после знаков препинания
-		// re = regexp.MustCompile(`([.,;:!?])\s*`)
-		// newInput = re.ReplaceAllString(input, "$1 ")
-		// if newInput != input {
-		// 	input = newInput
-		// 	changed = true
-		// }
+	// Ставим ровно один пробел после , . ; : если его нет
+	re = regexp.MustCompile(`([.,;:])([^\s])`)
+	input = re.ReplaceAllString(input, "$1 $2")
 
-		if !changed {
-			break
-		}
-	}
+	// Убираем пробелы перед !!, ?? и другими многократными знаками
+	re = regexp.MustCompile(`\s+(!+|\?+)`)
+	input = re.ReplaceAllString(input, "$1")
+
 	return input
 }
